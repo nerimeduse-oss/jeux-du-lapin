@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les jeux du lapin</title>
+<meta name="claude:search" content="Page d'accueil d'une série de petits jeux mobiles avec un lapin mignon pour mascotte : traversée de routes, guitare rythmique, clicker de carottes, saut en longueur, vol en pissenlit, jardinage au sabre, terrier poursuivi par un renard, bal dansant, terrier panique avec un renard qui s'énerve, et un terrier à deux joueurs en ligne avec un lapin et une lapine. Le lapin dessiné accueille le visiteur sur un ciel bleu, puis des cartes colorées mènent à chaque jeu. Genre portail de mini-jeux, arcade casual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#7cc84f;color:#24331b;font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+header{background:#9ad9ff;padding:calc(env(safe-area-inset-top) + 28px) 16px 0;text-align:center;overflow:hidden}
+h1{margin:0;font-size:clamp(40px,9vw,56px);line-height:1.05;color:#fff;text-shadow:0 3px 0 rgba(0,60,110,.25)}
+header p{margin:10px auto 0;max-width:34ch;color:#16466b;font-size:18px}
+#hero{display:block;width:100%;max-width:520px;height:250px;margin:6px auto -4px}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 40px}
+h2{margin:0 0 14px;font-size:24px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px)}
+a.card:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.pic{height:120px;display:grid;place-items:center}
+.pic svg{width:96px;height:96px}
+.txt{padding:12px 16px 16px}
+.txt b{display:block;font-size:21px;line-height:1.2}
+.txt span{font-size:15px;color:#5b6b52}
+.h2b{margin-top:30px}
+#next{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+#next li{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.35);color:#fff;font-size:24px;font-weight:700}
+footer{text-align:center;color:#24331b;font-size:15px;padding:0 16px 32px}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Les jeux du lapin</h1>
+  <p>Une série de dix petits jeux rapides, à jouer au doigt sur ton téléphone.</p>
+  <canvas id="hero" aria-label="Le lapin, mascotte de la série"></canvas>
+</header>
+<main>
+  <h2>Choisis ton jeu</h2>
+  <div class="grid" id="grid"></div>
+  </main>
+<footer>Les dix jeux du lapin sont sortis.</footer>
+<script>
+/*LAPIN*/
+// Mascotte partagée : lapin vu de face. Origine = pieds, s = hauteur totale en px.
+// o: eyes 'open'|'happy'|'shades'|'panic' (yeux écarquillés, look -1..1), sweat (goutte), blink 0..1, mouth 0..1, cheeks 0..1, tilt, ear (oreille qui bouge), paws, arms 'up'|'left'|'right', girl (la lapine : nœud, cils, tutu), after(ctx) dessiné dans le repère 100 unités
+function lapin(c,x,y,s,o={}){
+  const FUR='#fff',OUT='#5b4040',PINK='#ffb3c7',INK='#2e2226';
+  const E=(px,py,rx,ry,fill,rot=0,stroke=true)=>{c.beginPath();c.ellipse(px,py,rx,ry,rot,0,7);c.fillStyle=fill;c.fill();if(stroke)c.stroke()};
+  c.save();c.translate(x,y);c.rotate(o.tilt||0);c.scale(s/100,s/100);
+  c.lineWidth=2.6;c.strokeStyle=OUT;c.lineJoin='round';c.lineCap='round';
+  E(0,0,27,5,'rgba(0,0,0,.15)',0,false);
+  E(-12,-4,10,6,FUR);E(12,-4,10,6,FUR);
+  E(0,-21,22,19,FUR);E(0,-18,13,12,'#fff6f2',0,false);
+  if(o.girl){c.fillStyle='#ff9ec4';c.beginPath();c.moveTo(-23,-21);for(let i=0;i<=6;i++){const px=-23+i*7.7;c.quadraticCurveTo(px-3.8,-6,px,-10)}c.lineTo(23,-21);c.closePath();c.fill();c.stroke()}
+  if(!o.paws){const up=o.arms==='up',lu=up||o.arms==='left',ru=up||o.arms==='right';
+    if(!lu)E(-20,-24,6,9,FUR,.4);if(!ru)E(20,-24,6,9,FUR,-.4)}
+  const w=(o.ear||0);
+  c.save();c.translate(13,-66);c.rotate(.18+w*.08);E(0,-17,8.5,21,FUR);E(0,-15,4.2,15,PINK,0,false);c.restore();
+  c.save();c.translate(-12,-66);c.rotate(-.25-w*.05);
+    c.save();c.translate(0,-19);c.rotate(-1.2-w*.15);E(0,-8,7.5,12,FUR);E(0,-8,3.6,8,PINK,0,false);c.restore();
+    E(0,-10,8.5,14,FUR);E(0,-9,4.2,9,PINK,0,false);c.restore();
+  E(0,-50,31,26,FUR);
+  if(!o.paws){const up=o.arms==='up';if(up||o.arms==='left'){E(-34,-48,6,11,FUR,-.55)}if(up||o.arms==='right'){E(34,-48,6,11,FUR,.55)}}
+  E(-3,-76,4,5,FUR,-.4);E(3,-77,4,6,FUR,.3);E(0,-74,6,4,FUR,0,false);
+  const ch=o.cheeks||0;if(ch>0){E(-24,-42,7+ch*5,6+ch*4,FUR);E(24,-42,7+ch*5,6+ch*4,FUR)}
+  c.globalAlpha=.55;E(-20,-43,6,3.5,'#ff8fae',0,false);E(20,-43,6,3.5,'#ff8fae',0,false);c.globalAlpha=1;
+  const ey=-53;
+  if(o.eyes==='shades'){c.fillStyle=INK;for(const sd of[-1,1]){c.beginPath();c.roundRect(sd>0?3:-21,ey-5,18,11,4);c.fill()}
+    c.fillRect(-4,ey-3,8,2.5);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.6;c.beginPath();c.moveTo(-17,ey-2);c.lineTo(-13,ey-2);c.moveTo(7,ey-2);c.lineTo(11,ey-2);c.stroke();c.strokeStyle=OUT;c.lineWidth=2.6}
+  else if(o.eyes==='happy'){c.lineWidth=3;for(const sd of[-1,1]){c.beginPath();c.arc(sd*12,ey+2,5,Math.PI*1.1,Math.PI*1.9);c.stroke()}c.lineWidth=2.6}
+  else if(o.eyes==='panic'){const lk=(o.look||0)*2;for(const sd of[-1,1]){E(sd*12,ey,7,8.5,'#fff');E(sd*12+lk,ey+1,2.8,3.2,INK,0,false);E(sd*12+lk+1,ey-.4,1,1,'#fff',0,false)}
+    c.lineWidth=2.4;c.beginPath();c.moveTo(-19,ey-11);c.lineTo(-7,ey-15);c.moveTo(19,ey-11);c.lineTo(7,ey-15);c.stroke();c.lineWidth=2.6}
+  else{const b=1-(o.blink||0)*.9;for(const sd of[-1,1]){E(sd*12,ey,5.5,7.5*b,INK,0,false);if(b>.5){E(sd*12+1.8,ey-2.8,2.2,2.4,'#fff',0,false);E(sd*12-1.6,ey+2.8,1,1,'#fff',0,false)}
+    if(o.girl){c.strokeStyle=INK;c.lineWidth=1.8;for(const a of[.5,.85]){c.beginPath();c.moveTo(sd*(12+Math.cos(a)*5.5),ey-Math.sin(a)*7.5*b);c.lineTo(sd*(12+Math.cos(a)*8.5),ey-Math.sin(a)*10*b);c.stroke()}c.strokeStyle=OUT;c.lineWidth=2.6}}}
+  if(o.girl){c.save();c.translate(15,-73);c.rotate(.3);c.fillStyle='#ff5c93';c.beginPath();c.moveTo(0,0);c.lineTo(-10,-6);c.lineTo(-10,6);c.closePath();c.moveTo(0,0);c.lineTo(10,-6);c.lineTo(10,6);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.arc(0,0,3,0,7);c.fill();c.stroke();c.fillStyle='#fff';for(const [a,b] of[[-6,-1],[6,1],[-7,3]]){c.beginPath();c.arc(a,b,1.1,0,7);c.fill()}c.restore()}
+  c.fillStyle='#ff7a9c';c.beginPath();c.moveTo(-3.5,-44);c.quadraticCurveTo(0,-46.5,3.5,-44);c.quadraticCurveTo(0,-39,-3.5,-44);c.fill();
+  const m=o.mouth||0;
+  if(m>0){c.fillStyle='#8a2f3c';c.beginPath();c.ellipse(0,-35+m*2,5+m*2,2+m*5,0,0,7);c.fill();c.fillStyle='#ff8fa3';c.beginPath();c.ellipse(0,-33+m*5,3+m,1.5+m*2,0,0,7);c.fill()}
+  else{c.beginPath();c.moveTo(-6,-38);c.quadraticCurveTo(-3,-35,0,-38.5);c.quadraticCurveTo(3,-35,6,-38);c.stroke()}
+  c.fillStyle='#fff';c.lineWidth=1.6;c.beginPath();c.roundRect(-3.2,-38.5,3,4.2,1);c.roundRect(.2,-38.5,3,4.2,1);c.fill();c.stroke();c.lineWidth=2.6;
+  if(o.paws){E(-10,-34,6,7,FUR,.3);E(10,-34,6,7,FUR,-.3)}
+  if(o.sweat){c.fillStyle='#9fd8ff';c.lineWidth=1.6;c.strokeStyle='#4a90c2';c.beginPath();c.moveTo(29,-72);c.quadraticCurveTo(35,-62,31,-59);c.quadraticCurveTo(25,-60,29,-72);c.fill();c.stroke();c.strokeStyle=OUT;c.lineWidth=2.6}
+  if(o.after)o.after(c);
+  c.restore();
+}
+// Lapin de profil, tourné vers la droite. Origine = pieds, s = hauteur en px.
+// o: pose 'stand'|'run'|'tuck'|'crouch', k 0..1 (phase de course), eyes 'open'|'happy', squash (1 = normal), tilt, ear
+function lapinSide(c,x,y,s,o={}){
+  const FUR='#fff',OUT='#5b4040',PINK='#ffb3c7',INK='#2e2226',pose=o.pose||'stand',k=o.k||0,sq=o.squash||1;
+  const E=(px,py,rx,ry,fill,rot=0,stroke=true)=>{c.beginPath();c.ellipse(px,py,rx,ry,rot,0,7);c.fillStyle=fill;c.fill();if(stroke)c.stroke()};
+  c.save();c.translate(x,y);c.scale(s/100,s/100*sq);c.rotate(o.tilt||0);
+  c.lineWidth=2.6;c.strokeStyle=OUT;c.lineJoin='round';c.lineCap='round';
+  if(!o.noShadow)E(0,0,26,4.5,'rgba(0,0,0,.15)',0,false);
+  const cr=pose==='crouch'?6:0;c.translate(0,cr);
+  // patte arrière
+  let ba=0,fa=0;if(pose==='run'){ba=Math.sin(k*Math.PI*2)*.7;fa=-Math.sin(k*Math.PI*2)*.6}if(pose==='tuck'){ba=-.5;fa=.6}if(pose==='crouch'){ba=.2;fa=-.3}
+  c.save();c.translate(-14,-12);c.rotate(ba);E(4,9,14,5.5,FUR);c.restore();
+  E(-27,-30,8,8,FUR);
+  E(-6,-27,26,19,FUR,-.12);E(-4,-22,15,10,'#fff6f2',-.12,false);
+  c.save();c.translate(12,-20);c.rotate(fa);E(2,8,5,9,FUR);c.restore();
+  const w=o.ear||0;
+  c.save();c.translate(2,-64);c.rotate(-.55-w*.12);E(0,-10,7.5,13,FUR);E(0,-9,3.6,8,PINK,0,false);c.translate(0,-18);c.rotate(-1.1);E(0,-6,6.5,10,FUR);E(0,-6,3,6,PINK,0,false);c.restore();
+  E(16,-49,23,20,FUR);
+  c.save();c.translate(12,-64);c.rotate(-.35+w*.1);E(0,-17,8,21,FUR);E(0,-15,4,15,PINK,0,false);c.restore();
+  E(10,-69,4,5,FUR,-.4);E(15,-70,4,5.5,FUR,.3);E(12,-67,6,4,FUR,0,false);
+  c.globalAlpha=.55;E(25,-41,5.5,3.2,'#ff8fae',0,false);c.globalAlpha=1;
+  if(o.eyes==='happy'){c.lineWidth=3;c.beginPath();c.arc(25,-50,4.5,Math.PI*1.1,Math.PI*1.9);c.stroke();c.lineWidth=2.6}
+  else{E(25,-52,4.8,6.5,INK,0,false);E(26.6,-54.5,1.9,2.1,'#fff',0,false);E(23.8,-49.6,.9,.9,'#fff',0,false)}
+  c.fillStyle='#ff7a9c';c.beginPath();c.ellipse(37.5,-46,3,2.4,0,0,7);c.fill();
+  c.beginPath();c.moveTo(36,-41);c.quadraticCurveTo(33,-38,30,-40);c.stroke();
+  c.fillStyle='#fff';c.lineWidth=1.6;c.beginPath();c.roundRect(33.5,-41,2.8,4,1);c.fill();c.stroke();
+  c.restore();
+}
+/*/LAPIN*/
+{
+const ICON={
+ car:'<svg viewBox="0 0 100 100"><rect x="14" y="30" width="72" height="40" rx="12" fill="#e63946"/><rect x="34" y="36" width="10" height="28" fill="#bfe3ff"/><rect x="62" y="38" width="8" height="24" fill="#bfe3ff"/><rect x="18" y="22" width="18" height="9" rx="3" fill="#222"/><rect x="62" y="22" width="18" height="9" rx="3" fill="#222"/><rect x="18" y="69" width="18" height="9" rx="3" fill="#222"/><rect x="62" y="69" width="18" height="9" rx="3" fill="#222"/></svg>',
+ guitar:'<svg viewBox="0 0 100 100"><g transform="rotate(-40 50 50)"><rect x="46" y="6" width="8" height="52" fill="#6b4423"/><rect x="43" y="2" width="14" height="10" rx="2" fill="#2e2226"/><ellipse cx="50" cy="72" rx="20" ry="18" fill="#e63946"/><ellipse cx="50" cy="56" rx="12" ry="10" fill="#e63946"/><rect x="44" y="62" width="12" height="5" fill="#fff"/><rect x="44" y="72" width="12" height="5" fill="#fff"/></g></svg>',
+ jump:'<svg viewBox="0 0 100 100"><path d="M8 80 Q50 10 92 80" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 7" stroke-linecap="round"/><rect x="6" y="80" width="88" height="8" rx="4" fill="#ecd394"/><circle cx="50" cy="38" r="12" fill="#fff" stroke="#5b4040" stroke-width="3"/><ellipse cx="44" cy="20" rx="4" ry="10" fill="#fff" stroke="#5b4040" stroke-width="3" transform="rotate(-25 44 20)"/><circle cx="54" cy="36" r="2.5" fill="#2e2226"/></svg>',
+ puff:'<svg viewBox="0 0 100 100"><path d="M50 48 Q46 70 52 92" stroke="#5f9e3a" stroke-width="4" fill="none"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M50 30v-20M50 30l17-10M50 30l20 4M50 30l14 15M50 30l-17-10M50 30l-20 4M50 30l-14 15"/></g><circle cx="50" cy="30" r="6" fill="#f2e6b8"/><circle cx="50" cy="10" r="3" fill="#fff"/><circle cx="67" cy="20" r="3" fill="#fff"/><circle cx="70" cy="34" r="3" fill="#fff"/><circle cx="33" cy="20" r="3" fill="#fff"/><circle cx="30" cy="34" r="3" fill="#fff"/></svg>',
+ shear:'<svg viewBox="0 0 100 100"><path d="M20 86 Q30 50 50 60 Q60 40 74 30" stroke="#3fa64a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M14 70 L90 20" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/><path d="M14 70 L90 20" stroke="#bfe3ff" stroke-width="2" stroke-linecap="round"/><ellipse cx="70" cy="76" rx="16" ry="8" fill="#c9a24a"/><circle cx="64" cy="74" r="2" fill="#2e2226"/></svg>',
+ burrow:'<svg viewBox="0 0 100 100"><rect x="0" y="0" width="100" height="100" fill="#7a4b2a"/><rect x="0" y="0" width="100" height="18" fill="#7ccf5a"/><path d="M50 18 V44 H22 V74 H78" stroke="#3a2214" stroke-width="14" fill="none" stroke-linejoin="round"/><ellipse cx="78" cy="74" rx="10" ry="6" fill="#ff8c1a"/><circle cx="22" cy="44" r="7" fill="#fff"/><ellipse cx="18" cy="34" rx="2.5" ry="7" fill="#fff"/><ellipse cx="25" cy="34" rx="2.5" ry="7" fill="#fff"/></svg>',
+ dance:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="40" ry="10" fill="#b5835a"/><path d="M50 40 C44 30 30 34 34 46 C38 56 50 62 50 62 C50 62 62 56 66 46 C70 34 56 30 50 40Z" fill="#ff7aa8"/><g fill="#ffd166"><circle cx="14" cy="16" r="4"/><circle cx="36" cy="10" r="4"/><circle cx="64" cy="10" r="4"/><circle cx="86" cy="16" r="4"/></g><path d="M18 76 l6-14M82 76 l-6-14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+ duo:'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6a3a1c"/><rect width="100" height="16" fill="#7ccf5a"/><path d="M26 16V60H74V16" stroke="#26130a" stroke-width="14" fill="none" stroke-linejoin="round"/><ellipse cx="26" cy="52" rx="11" ry="10" fill="#fff"/><path d="M15 50a11 8 0 0 1 22 0z" fill="#ffcf33"/><ellipse cx="74" cy="38" rx="11" ry="10" fill="#fff"/><path d="M63 36a11 8 0 0 1 22 0z" fill="#ff8fc0"/><path d="M40 44q10-22 22-14" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="4 4"/><circle cx="50" cy="84" r="8" fill="#ff8c1a"/></svg>',
+ fox:'<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="40" fill="rgba(255,80,40,.35)"/><path d="M22 40 L28 12 L44 32Z M78 40 L72 12 L56 32Z" fill="#e2401c"/><path d="M18 44 Q24 22 50 22 Q76 22 82 44 Q66 64 50 74 Q34 64 18 44Z" fill="#e2401c"/><path d="M20 46 Q36 52 50 74 Q34 58 20 46Z M80 46 Q64 52 50 74 Q66 58 80 46Z" fill="#fff6ea"/><circle cx="50" cy="72" r="4" fill="#2a1810"/><path d="M28 34 L44 42 M72 34 L56 42" stroke="#2a1810" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="46" rx="5" ry="4" fill="#fff3a0"/><ellipse cx="62" cy="46" rx="5" ry="4" fill="#fff3a0"/><circle cx="38" cy="46" r="2.4" fill="#c0100a"/><circle cx="62" cy="46" r="2.4" fill="#c0100a"/></svg>',
+ carrot:'<svg viewBox="0 0 100 100"><g transform="rotate(30 50 50)"><ellipse cx="44" cy="20" rx="5" ry="15" fill="#3fa64a" transform="rotate(-25 44 20)"/><ellipse cx="50" cy="16" rx="5" ry="16" fill="#3fa64a"/><ellipse cx="56" cy="20" rx="5" ry="15" fill="#3fa64a" transform="rotate(25 56 20)"/><path d="M36 32 Q50 26 64 32 Q58 70 50 94 Q42 70 36 32Z" fill="#ff8c1a"/><path d="M42 46h8M48 60h7M44 72h6" stroke="#d9640a" stroke-width="3" stroke-linecap="round"/></g><path d="M80 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/></svg>'};
+const GAMES=[
+ {n:1,title:'Lapin pressé',desc:'Traverse les routes et les rivières sans te faire écraser.',href:'lapin-presse/index.html',icon:'car',bg:'#86d257'},
+ {n:2,title:'Lapin rock',desc:'Joue de la guitare en rythme sur deux morceaux.',href:'lapin-rock/index.html',icon:'guitar',bg:'#6b1424'},
+ {n:3,title:'Croque-carotte',desc:'Dévore dix carottes de plus en plus magiques, au chrono.',href:'croque-carotte/index.html',icon:'carrot',bg:'#9ad9ff'},
+ {n:4,title:'Lapin sauteur',desc:'Saut en longueur dans cinq champs, du soleil à la neige.',href:'lapin-sauteur/index.html',icon:'jump',bg:'#7f93a5'},
+ {n:5,title:'Lapin pissenlit',desc:'Plane accroché à un pissenlit, du jour à la nuit.',href:'lapin-pissenlit/index.html',icon:'puff',bg:'#7fb6e8'},
+ {n:6,title:'Lapin jardinier',desc:'Tranche les nuisibles, épargne les légumes et les bébés.',href:'lapin-jardinier/index.html',icon:'shear',bg:'#5fae4e'},
+ {n:7,title:'Le terrier',desc:'Creuse, ramasse les carottes et sème le renard.',href:'le-terrier/index.html',icon:'burrow',bg:'#5a3820'},
+ {n:8,title:'Le bal des lapins',desc:'Retiens les pas de la lapine et danse avec elle.',href:'bal-des-lapins/index.html',icon:'dance',bg:'#2b2f63'},
+ {n:9,title:'Terrier panique',desc:'Le renard change d\'humeur, s\'énerve et creuse. Fuis !',href:'terrier-panique/index.html',icon:'fox',bg:'#6a3a1c'},
+ {n:10,title:'Terrier à deux',desc:'En ligne à deux : un lapin, une lapine, un seul renard.',href:'terrier-duo/index.html',icon:'duo',bg:'#8a4a26'}];
+document.getElementById('grid').innerHTML=GAMES.map(g=>`<a class="card" href="${g.href}"><div class="pic" style="background:${g.bg}">${ICON[g.icon]}</div><div class="txt"><b>${g.title}</b><span>Jeu ${g.n} · ${g.desc}</span></div></a>`).join('');
+const cv=document.getElementById('hero'),ctx=cv.getContext('2d');
+function draw(t){const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,hh=cv.clientHeight;if(cv.width!==w*d){cv.width=w*d;cv.height=hh*d}
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,hh);const tm=t/1000;
+  ctx.fillStyle='#7cc84f';ctx.beginPath();ctx.ellipse(w/2,hh+60,w*.7,90,0,0,7);ctx.fill();
+  const hop=Math.max(0,Math.sin(tm*3))**2*14,blink=(tm%3.5)<.12?1:0;
+  lapin(ctx,w/2,hh-14-hop,215,{blink,ear:Math.sin(tm*4)*.6,eyes:hop>10?'happy':'open'});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
