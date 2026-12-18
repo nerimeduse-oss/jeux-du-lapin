@@ -200,10 +200,12 @@ new ResizeObserver(resize).observe($('app'));resize();
 fetch('../index.html',{method:'HEAD'}).then(r=>{if(r.ok)$('home').hidden=false}).catch(()=>{});
 const R=(a,b)=>a+Math.random()*(b-a),inB=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS;
 const X=c=>ox+c*cs,Y=r=>oy+r*cs;
-/* anti-retour : un balayage depuis le bord (geste retour) ne quitte plus la partie */
+/* plein écran + anti-retour : un balayage depuis le bord ne quitte plus la partie */
 let armed=false;const inGame=()=>$('menu').hidden;
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!(document.fullscreenElement||document.webkitFullscreenElement)){try{const r=f.call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(_){}}}
 function arm(){if(!armed&&inGame()){try{history.pushState({td:1},'',location.href);armed=true}catch(_){}}}
-addEventListener('pointerdown',arm,true);
+/* sur écran tactile, seul le relâchement du doigt compte comme geste : c'est là qu'on arme */
+for(const t of['pointerup','touchend','click'])addEventListener(t,()=>{if(inGame()){arm();goFull()}},true);
 addEventListener('popstate',()=>{armed=false;if(inGame()){arm();banner('On reste dans le terrier !','#ffe9b8')}else history.back()});
 function banner(txt,col){const b=$('banner');b.textContent=txt;b.style.color=col;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),1200)}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
@@ -323,7 +325,7 @@ function startLevel(){const L=LV(S.lvl);gen(L);bg=null;S.B=S.B.map((b,i)=>mkBun(
   S.got=0;S.lvT=0;S.clover=null;S.combo=0;S.cross=0;S.card=CARD;S.ready=CARD;if(S.mood==='scared')setMood('hunt');
   if(S.lvl===2)ev('kid')}
 const blocked=(c,r)=>!inB(c,r)||G[c][r]===2;
-const bunSpeed=(c,r)=>(G[c][r]===1?6.2:3.6)*(S.mood==='fury'?1.05:1);
+const SLOW=.82,bunSpeed=(c,r)=>(G[c][r]===1?6.2:3.6)*(S.mood==='fury'?1.05:1)*SLOW;
 function tryMove(o,dir){if(!dir)return false;const nc=o.c+dir[0],nr=o.r+dir[1];if(blocked(nc,nr))return false;o.st=o.dir&&o.dir[0]===dir[0]&&o.dir[1]===dir[1]&&o.k===0?1:0;o.tc=nc;o.tr=nr;o.k=0;o.sp=bunSpeed(nc,nr);o.dir=dir;return true}
 function setMood(m){S.mood=m;const L=LV(S.lvl);S.moodT=m==='calm'?L.calm:m==='hunt'?L.hunt:m==='fury'?L.fury:m==='scared'?5:0;if(m==='fury'||m==='scared')ev('mood',m)}
 const SEQ=['calm','hunt','fury','hunt'];
@@ -341,7 +343,7 @@ function foxStep(f){const b=target(f);let nx=null;
     if(S.mood==='fury'){const P=dijk(tc,tr);nx=P[f.c][f.r]}
     else{if(!tun(tc,tr)){tc=b.c;tr=b.r}const {P}=bfs(tc,tr,tun);nx=P[f.c][f.r]}}
   if(nx){f.prev=[f.c,f.r];f.tc=nx[0];f.tr=nx[1];f.k=0;if(nx[0]!==f.c)f.face=nx[0]-f.c}}
-function foxSpeed(f){const L=LV(S.lvl),dig=G[f.tc][f.tr]!==1,k=f.kid?.92:1;return k*(S.mood==='calm'?2.6:S.mood==='scared'?2.4:S.mood==='fury'?(dig?L.fd:L.ft):L.hs)}
+function foxSpeed(f){const L=LV(S.lvl),dig=G[f.tc][f.tr]!==1,k=(f.kid?.92:1)*SLOW;return k*(S.mood==='calm'?2.6:S.mood==='scared'?2.4:S.mood==='fury'?(dig?L.fd:L.ft):L.hs)}
 function hurt(i){const b=S.B[i],[x,y]=pos(b);S.lives--;S.freeze=.45;ev('hurt',i,x,y);
   if(S.lives<=0){S.ph='over';ev('over');return}
   b.dead=1.3;b.want=null;S.F=S.F.map((f,j)=>mkFox(j,2+j*2));S.warn=0;setMood('calm')}
@@ -629,11 +631,11 @@ for(const b of[$('pm'),$('pf')])b.addEventListener('click',()=>{ac();const g=b.d
   if(mode==='guest'){S.pk[me]=g;chan&&chan.presence({pick:{r:S.round,v:g}}).catch(()=>{})}else S.pk[0]=g;uiKey=''});
 $('again').addEventListener('click',()=>{if(!S)return;myAg=S.round;if(mode==='guest')chan&&chan.presence({ag:S.round}).catch(()=>{});else S.ag[0]=S.round;uiKey=''});
 for(const id of['px','rq','lx'])$(id).addEventListener('click',()=>goMenu(''));
-$('bh').addEventListener('click',()=>startOnline(true));
-$('bj').addEventListener('click',()=>{startOnline(false)});
+$('bh').addEventListener('click',()=>{goFull();startOnline(true)});
+$('bj').addEventListener('click',()=>{goFull();startOnline(false)});
 $('jf').addEventListener('submit',e=>{e.preventDefault();const code=$('cin').value.toUpperCase().replace(/[^A-Z]/g,'');if(code.length!==4){$('lm').textContent='Le code fait quatre lettres.';return}$('cin').blur();connect(code)});
 $('cin').addEventListener('input',()=>{$('cin').value=$('cin').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)});
-$('bb').addEventListener('click',()=>{ac();leave();mode='bot';me=0;S=newS();G=null;myAg=-1;scr='game';uiKey=''});
+$('bb').addEventListener('click',()=>{goFull();ac();leave();mode='bot';me=0;S=newS();G=null;myAg=-1;scr='game';uiKey=''});
 for(const id of['pm','pf']){const c=$(id).querySelector('canvas'),x=c.getContext('2d');x.scale(2,2);lapin(x,55,114,100,{girl:id==='pf',eyes:'open',after:id==='pf'?HF:HM})}
 
 // ---------- boucle ----------
